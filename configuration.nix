@@ -20,7 +20,8 @@
 
   networking.networkmanager.enable = true;
   networking.networkmanager.wifi.powersave = false;
-  networking.networkmanager.insertNameservers = [ "1.1.1.1" "9.9.9.9" ];
+  # Ignora o DNS que o roteador entrega por DHCP; usa só os de networking.nameservers.
+  networking.networkmanager.dns = "none";
   networking.nameservers = [ "1.1.1.1" "9.9.9.9" ];
   networking.hosts = {
     "127.0.0.1" = [ "laravel.test" ];
