@@ -59,6 +59,7 @@
         },
         "version": "0.160.0"
     },
+    "t3code": {
         "cargoLock": null,
         "date": null,
         "extract": null,
@@ -72,5 +73,20 @@
             "url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.7-nightly.20261103.4119/T3-Code-0.1.7-nightly.20261103.4119-amd64.deb"
         },
         "version": "0.1.7-nightly.20261103.4119"
+    },
+    "orca": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "orca",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-8ZInb3nJFUEl+oEK7mkGgN3JmE1nrGA3fMbAGuaao/M=",
+            "type": "url",
+            "url": "https://github.com/stablyai/orca/releases/download/v1.4.299/orca-ide_1.4.299_amd64.deb"
+        },
+        "version": "1.4.299"
     }
 }

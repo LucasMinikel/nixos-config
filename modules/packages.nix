@@ -230,6 +230,66 @@ let
       };
     };
 
+  orca =
+    pkgs.stdenvNoCC.mkDerivation {
+      pname = "orca";
+      inherit (sources.orca) version src;
+
+      nativeBuildInputs = with pkgs; [
+        autoPatchelfHook
+        dpkg
+        makeWrapper
+      ];
+
+      buildInputs = electronRuntimeDependencies;
+
+      # O app embute variantes musl de módulos nativos (koffi, orcad) que não
+      # são usadas em glibc; ignora a dependência para o autoPatchelf não falhar.
+      autoPatchelfIgnoreMissingDeps = [ "libc.musl-x86_64.so.1" ];
+
+      dontConfigure = true;
+      dontBuild = true;
+
+      unpackPhase = ''
+        runHook preUnpack
+        dpkg-deb --fsys-tarfile "$src" | tar --no-same-owner --no-same-permissions -xf -
+        runHook postUnpack
+      '';
+
+      installPhase = ''
+        runHook preInstall
+
+        mkdir -p "$out/bin" "$out/lib" "$out/share"
+        cp -r opt/Orca "$out/lib/orca"
+
+        cp -r usr/share/applications "$out/share/"
+        cp -r usr/share/icons "$out/share/"
+
+        substituteInPlace "$out/share/applications/orca-ide.desktop" \
+          --replace-fail "/opt/Orca/orca-ide" "$out/bin/orca-ide"
+
+        # Terminais do T3 Code exportam ELECTRON_RUN_AS_NODE=1, que faria o
+        # Electron rodar como Node puro e recusar --no-sandbox.
+        makeWrapper "$out/lib/orca/orca-ide" "$out/bin/orca-ide" \
+          --unset ELECTRON_RUN_AS_NODE \
+          --add-flags --no-sandbox \
+          --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath electronRuntimeDependencies}:$out/lib/orca \
+          --prefix PATH : ${lib.makeBinPath [
+            pkgs.xdg-utils
+          ]} \
+          --set-default NIXOS_OZONE_WL 1
+
+        runHook postInstall
+      '';
+
+      meta = {
+        description = "IDE for running coding agents in parallel worktrees";
+        homepage = "https://orca.dev/";
+        mainProgram = "orca-ide";
+        platforms = [ "x86_64-linux" ];
+      };
+    };
+
   claude-code =
     let
       version = sources.claude-code.version;
@@ -344,6 +404,7 @@ in
     moonlight-qt
     navicat-mysql
     t3code
+    orca
     cliproxyapi
     claude-code
     obs-studio

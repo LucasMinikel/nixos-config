@@ -46,4 +46,12 @@
       sha256 = "sha256-582O+sWZoUGz6JzLvKTPwv1XH2nwqqFJB9kDXLB2zn0=";
     };
   };
+  orca = {
+    pname = "orca";
+    version = "1.4.299";
+    src = fetchurl {
+      url = "https://github.com/stablyai/orca/releases/download/v1.4.299/orca-ide_1.4.299_amd64.deb";
+      sha256 = "sha256-8ZInb3nJFUEl+oEK7mkGgN3JmE1nrGA3fMbAGuaao/M=";
+    };
+  };
 }
