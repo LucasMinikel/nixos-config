@@ -221,7 +221,9 @@ let
         claude-usage-backfill > "$data"
       else
         [ ''${#files[@]} -eq 0 ] && files=("$log")
-        if ! cat "''${files[@]}" > "$data" 2>/dev/null; then
+        # Um desligamento brusco pode deixar bytes nulos ou uma linha cortada
+        # no tools.jsonl: tira os nulos e descarta o que não for JSON.
+        if ! cat "''${files[@]}" 2>/dev/null | tr -d '\000' | jq -cR 'fromjson?' > "$data"; then
           echo "sem dados em: ''${files[*]}" >&2
           exit 1
         fi
@@ -249,6 +251,19 @@ let
         sec("Por projeto (cwd)"),     count(true; .cwd; "n"; 15),
         sec("Por conta"),             count(true; .account // "default"; "n"; 10)
       ' "$data"
+
+      # Contador do próprio Claude Code: vitalício, soma as contas e também conta
+      # skills digitadas como /comando, que o hook não vê.
+      echo
+      echo "== Skills pelo contador do Claude Code (uso total, último uso) =="
+      jq -rn '
+        [inputs | .skillUsage // {} | to_entries[]]
+        | group_by(.key)
+        | map({k: .[0].key, n: (map(.value.usageCount // 0) | add),
+               last: (map(.value.lastUsedAt // 0) | max)})
+        | sort_by(-.n, .k)[]
+        | "\(.n | tostring | ("      " + .) | .[-6:])  \(.last / 1000 | floor | strftime("%Y-%m-%d"))  \(.k)"
+      ' "$HOME/.claude.json" "$HOME"/.claude-accounts/*/.claude.json 2>/dev/null || true
 
       # Itens instalados que nunca apareceram nos dados.
       echo

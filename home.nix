@@ -4,6 +4,8 @@ let
   tokyonight-gtk-theme = pkgs.callPackage ./pkgs/tokyonight-gtk-theme.nix { };
 in
 {
+  imports = [ ./home/claude/skills.nix ];
+
   home.username = "lucas";
   home.homeDirectory = "/home/lucas";
   home.stateVersion = "25.11";

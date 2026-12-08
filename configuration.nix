@@ -4,6 +4,7 @@
   imports = [
     ./modules/packages.nix
     ./modules/claude-usage.nix
+    ./modules/claude-code.nix
   ];
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
